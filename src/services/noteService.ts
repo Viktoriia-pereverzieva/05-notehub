@@ -1,7 +1,7 @@
 import axios from 'axios';
 import type { Note } from '../types/note'
 
-interface NotesResponse {
+export interface NotesResponse {
   notes: Note[];
   totalPages: number;
 }
