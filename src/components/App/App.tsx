@@ -80,7 +80,7 @@ export default function App() {
 
       {notes.length > 0 && <NoteList notes={notes} />}
       <Toaster />
-      {notes.length < 0 && notFoundError()}
+      {notes.length === 0 && !isLoading && notFoundError()}
       {isModalOpen && (
         <Modal onClose={closeModal}>
           <NoteForm onClose={closeModal} />

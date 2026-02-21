@@ -1,7 +1,7 @@
 import css from './Pagination.module.css';
 import ReactPaginate from "react-paginate"
 
-type PaginationProps = {
+interface PaginationProps {
   totalPages: number;
   currentPage: number;
   onPageChange: (page: number) => void;
