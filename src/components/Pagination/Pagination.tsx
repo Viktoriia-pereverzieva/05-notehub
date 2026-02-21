@@ -1,15 +1,14 @@
 import css from './Pagination.module.css';
 import ReactPaginate from "react-paginate"
 
-type PropsPagination = {
-    totalPages: number;
-    currentPage: number;
-    onPageChange: (page: number) => void;
-}
+type PaginationProps = {
+  totalPages: number;
+  currentPage: number;
+  onPageChange: (page: number) => void;
+};
 
-export default function Pagination({ totalPages, currentPage, onPageChange } : PropsPagination) {
-    if (totalPages <= 1) return null;
-    
+export default function Pagination({totalPages, currentPage, onPageChange}: PaginationProps) {
+  if (totalPages <= 1) return null;
 
   // const handleSearch = async (newTopic: string) => {
   //     setTopic(newTopic);
@@ -18,7 +17,6 @@ export default function Pagination({ totalPages, currentPage, onPageChange } : P
 
   return (
     <>
-      {totalPages > 1 && (
         <ReactPaginate
           pageCount={totalPages}
           forcePage={currentPage - 1}
@@ -30,7 +28,6 @@ export default function Pagination({ totalPages, currentPage, onPageChange } : P
           containerClassName={css.pagination}
           activeClassName={css.active}
         />
-      )}
     </>
   );
 }

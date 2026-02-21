@@ -16,7 +16,7 @@ const api = axios.create({
 });
 
 export async function fetchNotes(page: number = 1, search: string = "", perPage: number = 10): Promise<NotesResponse> {
-  const { data } = await api.get("/notes", {
+  const { data } = await api.get<NotesResponse>("/notes", {
     params: {
       page,
       perPage,
@@ -28,11 +28,11 @@ export async function fetchNotes(page: number = 1, search: string = "", perPage:
 }
 
 export async function createNote(body: Omit<Note, "id" | "createdAt" | "updatedAt"> ) : Promise<Note> { 
-  const {data} = await api.post("/notes", body);
+  const {data} = await api.post<Note>("/notes", body);
   return data;
 }
 
 export async function deleteNote(id: string): Promise <Note> {
-  const { data } = await api.delete(`/notes/${id}`);
+  const { data } = await api.delete<Note>(`/notes/${id}`);
   return data;
 }

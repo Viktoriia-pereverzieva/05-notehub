@@ -16,3 +16,9 @@ export const searchError = () =>
     duration: 2000,
     position: "top-center",
   });
+
+  export const notFoundError = () =>
+    toast("The list of notes is empty", {
+      duration: 2000,
+      position: "top-center",
+    });

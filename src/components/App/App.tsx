@@ -11,7 +11,7 @@ import SearchBox from "../SearchBox/SearchBox";
 import { useDebouncedCallback } from "use-debounce";
 import Loader from '../Loader/Loader'
 import { Toaster } from 'react-hot-toast';
-import { loadingError, searchError } from "../Error/Error";
+import { loadingError, searchError, notFoundError } from "../Error/Error";
 import { useMemo } from "react";
 
 export default function App() {
@@ -47,38 +47,40 @@ export default function App() {
   const openModal = () => setIsModalOpen(true);
   const closeModal = () => setIsModalOpen(false);
   
-  const handleChange = useDebouncedCallback((topic: string) => {
-    setSearch(topic);
-    setCurrentPage(1); },
-    1000);
+  const handleChange = useDebouncedCallback((value: string) => {
+    setSearch(value);
+    setCurrentPage(1);
+  }, 1000);
   
 
   return (
     <div className={css.app}>
       <header className={css.toolbar}>
         <SearchBox
-          topic={inputValue}
-          onChange={(topic) => {
-            setInputValue(topic);
-            handleChange(topic);
+          value={inputValue}
+          onChange={(value) => {
+            setInputValue(value);
+            handleChange(value);
           }}
         />
 
+        {totalPages > 1 && (
+          <Pagination
+            totalPages={totalPages}
+            currentPage={currentPage}
+            onPageChange={setCurrentPage}
+          />
+        )}
 
-
-        <Pagination
-          totalPages={totalPages}
-          currentPage={currentPage}
-          onPageChange={setCurrentPage}
-        />
         <button className={css.button} onClick={openModal}>
           Create note +
         </button>
       </header>
-      {isLoading && < Loader />}
+      {isLoading && <Loader />}
 
       {notes.length > 0 && <NoteList notes={notes} />}
       <Toaster />
+      {notes.length < 0 && notFoundError()}
       {isModalOpen && (
         <Modal onClose={closeModal}>
           <NoteForm onClose={closeModal} />

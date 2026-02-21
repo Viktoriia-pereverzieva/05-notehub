@@ -10,17 +10,17 @@ type NoteFormProps = {
   onClose: () => void;
 }
 
- interface OrderFormValues {
-      title: string;
-      content: string;
-      tag: string;
-}
+ interface NoteFormValues {
+   title: string;
+   content: string;
+   tag: string;
+ }
     
-  const initialValues: OrderFormValues = {
-      title: "",
-      content: "",
-      tag: "Todo",
-    };
+  const initialValues: NoteFormValues = {
+    title: "",
+    content: "",
+    tag: "Todo",
+  };
   
   const Schema = Yup.object().shape({
     title: Yup.string()
@@ -98,7 +98,11 @@ export default function NoteForm({ onClose }: NoteFormProps) {
               <option value="Meeting">Meeting</option>
               <option value="Shopping">Shopping</option>
             </Field>
-            <span className={css.error} />
+            <ErrorMessage
+              name="tag"
+              component="span"
+              className={css.error}
+            />
           </div>
 
           <div className={css.actions}>
@@ -118,9 +122,10 @@ export default function NoteForm({ onClose }: NoteFormProps) {
               Create note
             </button>
             {mutation.isPending && (
-                <div className={css.overlay}>
-                  <Loader />
-                </div>) }
+              <div className={css.overlay}>
+                <Loader />
+              </div>
+            )}
           </div>
         </Form>
       </Formik>
