@@ -6,6 +6,7 @@
 }
 
 .toolbar {
+  display: flex;
   margin-bottom: 16px;
   justify-content: space-between;
   align-items: center;
@@ -28,3 +29,5 @@
 .button:hover {
   background-color: #0b5ed7;
 }
+
+

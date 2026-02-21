@@ -1,36 +1,91 @@
 import css from "./App.module.css";
 import NoteList from "../NoteList/NoteList";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, keepPreviousData} from "@tanstack/react-query";
 import { fetchNotes } from '../../services/noteService'
-import type {NotesResponse} from '../../services/noteService'
+import type { NotesResponse } from '../../services/noteService'
+import { useState, useEffect } from 'react';
+import Modal from "../Modal/Modal";
+import NoteForm from "../NoteForm/NoteForm";
+import Pagination from "../Pagination/Pagination";
+import SearchBox from "../SearchBox/SearchBox";
+import { useDebouncedCallback } from "use-debounce";
+import Loader from '../Loader/Loader'
+import { Toaster } from 'react-hot-toast';
+import { loadingError, searchError } from "../Error/Error";
+import { useMemo } from "react";
 
 export default function App() {
 
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [search, setSearch] = useState("");
+  const [inputValue, setInputValue] = useState("");
 
-  const { data, isLoading, isError } = useQuery <NotesResponse>({
-    queryKey: ["notes"], 
-    queryFn: () => fetchNotes(), 
+  const { data, isLoading, isError } = useQuery<NotesResponse>({
+    queryKey: ["notes", currentPage, search],
+    queryFn: () => fetchNotes(currentPage, search, 12),
+    placeholderData: keepPreviousData,
   });
 
-  const notes = data?.notes ?? [];
- 
+
+  useEffect(() => {
+    if (isError) {
+      loadingError();
+    }
+  }, [isError]);
+
+  const notes = useMemo(() => data?.notes ?? [], [data]);
+  const totalPages = useMemo(() => data?.totalPages ?? 0, [data]);
+
+ useEffect(() => {
+    if (!isLoading && search && notes.length === 0) {
+      searchError();
+    }
+  }, [notes, search, isLoading]);
+
+
+  const openModal = () => setIsModalOpen(true);
+  const closeModal = () => setIsModalOpen(false);
+  
+  const handleChange = useDebouncedCallback((topic: string) => {
+    setSearch(topic);
+    setCurrentPage(1); },
+    1000);
+  
 
   return (
     <div className={css.app}>
       <header className={css.toolbar}>
+        <SearchBox
+          topic={inputValue}
+          onChange={(topic) => {
+            setInputValue(topic);
+            handleChange(topic);
+          }}
+        />
 
 
-        { isLoading && <p>Loading... Please wait</p> }
-        {isError && <p>Error loading notes</p>}
-        
-        {notes.length > 0 && <NoteList notes={notes} />}
-        
-      {/* Компонент SearchBox */}
-      {/* Пагінація */}
-      {/* Кнопка створення нотатки */}
-    </header>
-  </div>
-  )
+
+        <Pagination
+          totalPages={totalPages}
+          currentPage={currentPage}
+          onPageChange={setCurrentPage}
+        />
+        <button className={css.button} onClick={openModal}>
+          Create note +
+        </button>
+      </header>
+      {isLoading && < Loader />}
+
+      {notes.length > 0 && <NoteList notes={notes} />}
+      <Toaster />
+      {isModalOpen && (
+        <Modal onClose={closeModal}>
+          <NoteForm onClose={closeModal} />
+        </Modal>
+      )}
+    </div>
+  );
 }
 
 
